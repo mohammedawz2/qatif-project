@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<title>مدينة القطيف - دليل الأماكن السياحية | مشروع حوسبة مواقع الويب الجغرافية</title>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', 'Tahoma', 'Cairo', system-ui, sans-serif;
+        background: linear-gradient(145deg, #e8f0e5 0%, #d4e4f0 100%);
+        color: #1e2f3e;
+        line-height: 1.7;
+    }
+
+    header {
+        background: linear-gradient(115deg, #05445E 0%, #145A32 100%);
+        color: white;
+        text-align: center;
+        padding: 3rem 2rem;
+        box-shadow: 0 15px 30px -8px rgba(0, 0, 0, 0.3);
+        position: relative;
+    }
+
+    header h1 {
+        font-size: 3.5rem;
+        text-shadow: 3px 3px 8px rgba(0,0,0,0.3);
+    }
+
+    header p {
+        font-size: 1.3rem;
+        margin-top: 10px;
+    }
+
+    .student-badge {
+        background: #f9c74f;
+        color: #2d3e50;
+        display: inline-block;
+        padding: 0.6rem 1.8rem;
+        border-radius: 40px;
+        margin-top: 20px;
+        font-weight: bold;
+    }
+
+    .supervisor-badge {
+        background: rgba(255,255,255,0.18);
+        color: #f7f4e6;
+        display: inline-block;
+        padding: 0.55rem 1.5rem;
+        border-radius: 40px;
+        margin-top: 12px;
+        font-weight: bold;
+        border: 1px solid rgba(255,255,255,0.22);
+        backdrop-filter: blur(8px);
+    }
+
+    .container {
+        width: 92%;
+        max-width: 1300px;
+        margin: 2.5rem auto;
+        background: rgba(255,255,255,0.96);
+        padding: 2rem 2.5rem;
+        border-radius: 2rem;
+        box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    h2 {
+        color: #1b6b3c;
+        border-right: 8px solid #f4a261;
+        padding-right: 1.2rem;
+        margin: 1.8rem 0 1rem 0;
+        font-size: 2rem;
+    }
+
+    h3 {
+        color: #05445E;
+        margin: 1rem 0 0.5rem;
+        font-size: 1.5rem;
+    }
+
+    .video-container {
+        background: #000;
+        border-radius: 28px;
+        overflow: hidden;
+        margin: 2rem 0;
+        box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+    }
+    
+    .video-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    
+    .video-caption {
+        text-align: center;
+        color: #2b7a4b;
+        font-weight: bold;
+        margin-top: 0.5rem;
+        margin-bottom: 1.5rem;
+        font-size: 1rem;
+    }
+
+    .about-qatif {
+        background: linear-gradient(135deg, #f0f9f0, #e6f0ea);
+        border-radius: 28px;
+        padding: 1.8rem;
+        margin: 1.5rem 0;
+        border-right: 6px solid #2b7a4b;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+    }
+
+    .about-qatif p {
+        margin-bottom: 1rem;
+        font-size: 1.05rem;
+    }
+
+    .wiki-quote {
+        background: #fef9e6;
+        border-right: 6px solid #f4a261;
+        padding: 1.2rem 1.8rem;
+        margin: 1.5rem 0;
+        border-radius: 28px;
+        color: #2c4b35;
+    }
+
+    .places-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 1.8rem;
+        margin: 2rem 0;
+    }
+
+    .place-card {
+        background: white;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        border: 1px solid #ddebe0;
+        cursor: pointer;
+    }
+
+    .place-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 30px -10px rgba(0,0,0,0.2);
+        background: #fefef7;
+        border-color: #2b7a4b;
+    }
+
+    .place-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #2b7a4b, #146b3a);
+        display: block;
+    }
+
+    .place-image-wrap {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .place-image-badge {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: rgba(10, 29, 34, 0.72);
+        color: white;
+        padding: 0.35rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        backdrop-filter: blur(6px);
+    }
+
+    .place-image-caption {
+        position: absolute;
+        right: 0;
+        left: 0;
+        bottom: 0;
+        padding: 0.9rem 1rem 0.8rem;
+        background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(6,18,25,0.82) 100%);
+        color: #fff;
+        font-size: 0.82rem;
+    }
+
+    .place-content {
+        padding: 1.3rem;
+    }
+
+    .place-content h4 {
+        color: #1b6b3c;
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .place-content p {
+        color: #4a5b6e;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .place-credit {
+        margin-top: 0.65rem;
+        font-size: 0.78rem;
+        color: #728091;
+    }
+
+    .place-coord {
+        font-size: 0.75rem;
+        color: #8ba3b8;
+        margin-top: 10px;
+        font-family: monospace;
+    }
+
+    .place-card .btn-direction {
+        display: inline-block;
+        margin-top: 12px;
+        background: #f4a261;
+        color: white;
+        padding: 6px 15px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .links-section {
+        background: #eaf4e8;
+        padding: 1.8rem;
+        border-radius: 1.6rem;
+        margin: 2rem 0;
+    }
+
+    .links-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        justify-content: center;
+    }
+
+    .links-list a {
+        background: #146b3a;
+        color: white;
+        padding: 0.7rem 1.5rem;
+        border-radius: 40px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+    .links-list a:hover {
+        background: #0f5132;
+        transform: scale(1.02);
+    }
+
+    .image-box {
+        margin: 30px 0;
+        background: #fefaf0;
+        padding: 0;
+        border-radius: 2rem;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.14);
+    }
+
+    .image-box img {
+        width: 100%;
+        height: 430px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        text-align: center;
+        padding: 2rem;
+        background: linear-gradient(180deg, rgba(5, 25, 37, 0.08) 10%, rgba(5, 25, 37, 0.82) 100%);
+        color: #fff;
+    }
+
+    .hero-overlay h3 {
+        color: #ffd27c;
+        font-size: clamp(1.7rem, 3vw, 2.8rem);
+        margin: 0 0 0.7rem;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.28);
+    }
+
+    .hero-overlay p {
+        font-size: 1.08rem;
+        margin: 0 0 0.5rem;
+    }
+
+    .hero-credit {
+        font-size: 0.82rem;
+        color: rgba(255,255,255,0.88);
+        background: rgba(255,255,255,0.12);
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+    }
+
+    .gallery-section {
+        margin: 2.4rem 0;
+    }
+
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 1.15rem;
+        margin-top: 1.3rem;
+    }
+
+    .gallery-card {
+        border: none;
+        padding: 0;
+        background: #dbe8e1;
+        border-radius: 26px;
+        overflow: hidden;
+        position: relative;
+        min-height: 250px;
+        cursor: pointer;
+        box-shadow: 0 14px 28px rgba(0,0,0,0.12);
+        transition: transform 0.28s ease, box-shadow 0.28s ease;
+        width: 100%;
+        display: block;
+        font: inherit;
+        text-align: inherit;
+    }
+
+    .gallery-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 34px rgba(0,0,0,0.16);
+    }
+
+    .gallery-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.35s ease;
+    }
+
+    .gallery-card:hover img {
+        transform: scale(1.05);
+    }
+
+    .gallery-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0,0,0,0.04) 25%, rgba(4,18,27,0.84) 100%);
+        pointer-events: none;
+    }
+
+    .gallery-info {
+        position: absolute;
+        right: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 1;
+        padding: 1rem;
+        color: #fff;
+        text-align: right;
+    }
+
+    .gallery-info strong {
+        display: block;
+        font-size: 1rem;
+        margin-bottom: 0.28rem;
+    }
+
+    .gallery-info span {
+        display: block;
+        font-size: 0.82rem;
+        color: rgba(255,255,255,0.9);
+        line-height: 1.6;
+    }
+
+    .gallery-credit {
+        margin-top: 0.45rem;
+        font-size: 0.72rem;
+        color: rgba(255,255,255,0.82);
+    }
+
+    #map {
+        height: 550px;
+        width: 100%;
+        border-radius: 1.8rem;
+        margin: 1rem 0;
+        border: 3px solid #cfdec9;
+        box-shadow: 0 12px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .map-note {
+        font-size: 0.8rem;
+        text-align: center;
+        margin-top: 5px;
+        color: #4f6f7a;
+    }
+
+    .instruction-badge {
+        background: #e9c46a;
+        padding: 8px 18px;
+        border-radius: 40px;
+        display: inline-block;
+        margin-bottom: 15px;
+        font-size: 0.85rem;
+        color: #2d3e50;
+    }
+
+    .stats-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-around;
+        text-align: center;
+        margin: 1.5rem 0;
+        gap: 1rem;
+    }
+
+    .stat-item {
+        background: white;
+        padding: 0.8rem 1.5rem;
+        border-radius: 30px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        flex: 1;
+        min-width: 100px;
+    }
+
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #2b7a4b;
+    }
+
+    footer {
+        background: #0c3b2f;
+        color: #efebd0;
+        text-align: center;
+        padding: 2rem;
+        margin-top: 2rem;
+    }
+
+    .leaflet-popup-content-wrapper {
+        border-radius: 24px;
+        overflow: hidden;
+        padding: 0;
+    }
+
+    .leaflet-popup-content {
+        margin: 0 !important;
+        width: min(320px, 75vw) !important;
+    }
+
+    .popup-card {
+        background: white;
+        overflow: hidden;
+    }
+
+    .popup-media {
+        height: 180px;
+        position: relative;
+        background: #e3ece6;
+    }
+
+    .popup-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .popup-media .place-image-caption {
+        font-size: 0.76rem;
+        padding: 0.8rem 0.9rem;
+    }
+
+    .popup-body {
+        padding: 1rem 1rem 1.1rem;
+        text-align: right;
+        direction: rtl;
+    }
+
+    .popup-body b {
+        color: #146b3a;
+        font-size: 1rem;
+        display: block;
+        margin-bottom: 0.45rem;
+    }
+
+    .popup-credit {
+        margin-top: 0.55rem;
+        font-size: 0.74rem;
+        color: #6f7f89;
+        line-height: 1.5;
+    }
+
+    .lightbox {
+        position: fixed;
+        inset: 0;
+        background: rgba(4, 14, 22, 0.88);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        padding: 24px;
+    }
+
+    .lightbox.active {
+        display: flex;
+    }
+
+    .lightbox-inner {
+        width: min(980px, 100%);
+        background: #0b1d26;
+        border-radius: 26px;
+        overflow: hidden;
+        box-shadow: 0 24px 46px rgba(0,0,0,0.35);
+        position: relative;
+    }
+
+    .lightbox-inner img {
+        width: 100%;
+        max-height: 72vh;
+        object-fit: contain;
+        background: #08161d;
+        display: block;
+    }
+
+    .lightbox-close {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.14);
+        color: #fff;
+        font-size: 1.55rem;
+        cursor: pointer;
+        z-index: 2;
+    }
+
+    .lightbox-caption {
+        padding: 1rem 1.25rem 1.35rem;
+        color: #fff;
+        text-align: right;
+        direction: rtl;
+    }
+
+    .lightbox-caption strong {
+        display: block;
+        font-size: 1.05rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .lightbox-credit {
+        margin-top: 0.45rem;
+        font-size: 0.8rem;
+        color: rgba(255,255,255,0.78);
+    }
+
+    @media (max-width: 750px) {
+        .container { padding: 1.3rem; }
+        h2 { font-size: 1.6rem; }
+        #map { height: 400px; }
+        header h1 { font-size: 2rem; }
+        .places-grid { grid-template-columns: 1fr; }
+        .place-image { height: 150px; }
+        .image-box img { height: 300px; }
+        .gallery-grid { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🏝️ مدينة القطيف 🏯</h1>
+    <p>لؤلؤة الخليج العربي • عراقة الماضي وجمال الحاضر</p>
+    <div class="student-badge">
+        🎓 إعداد الطالب / محمد علي العوازم
+    </div>
+    <div class="supervisor-badge">
+        📘 تحت إشراف دكتور موسى عاتق اللقماني
+    </div>
+</header>
+
+<div class="container">
+
+    <h2>📖 نبذة شاملة عن مدينة القطيف</h2>
+    
+    <div class="about-qatif">
+        <p><strong>📍 الموقع والجغرافيا:</strong> تقع مدينة <strong>القطيف</strong> في المنطقة الشرقية من المملكة العربية السعودية، على ساحل <strong>الخليج العربي</strong>، بين مدينتي الدمام والجبيل. تبعد حوالي 25 كيلومترًا شمال مدينة الظهران، وتعتبر بوابة تاريخية لمنطقة الخليج العربي.</p>
+        
+        <p><strong>🏛️ التاريخ العريق:</strong> تُعد القطيف من أقدم المناطق المأهولة في شبه الجزيرة العربية، حيث يعود تاريخها إلى <strong>أكثر من 5000 عام</strong>. كانت محطة هامة على طرق التجارة القديمة، ومركزًا لاستخراج وتجارة <strong>اللؤلؤ</strong> قبل اكتشاف النفط. كما كانت موطنًا لحضارة دلمون القديمة التي ازدهرت في الألف الثالث قبل الميلاد.</p>
+        
+        <p><strong>🌴 الاقتصاد والموارد:</strong> تشتهر القطيف بـ <strong>واحات النخيل</strong> الخصبة التي تنتج أجود أنواع التمور مثل <strong>الخلاص والبرحي والشيشي</strong>. كما يعتمد سكانها على <strong>صيد الأسماك</strong> والروبيان، إضافة إلى التجارة والصناعات الصغيرة. وفي العصر الحديث، استفادت القطيف من قربها من حقول النفط والغاز.</p>
+        
+        <p><strong>🎭 الثقافة والتراث:</strong> تمتاز القطيف بتنوعها الثقافي والمذهبي، حيث يعيش فيها مسلمون من مختلف الطوائف في وئام. تحتفظ المدينة بعادات وتقاليد عريقة تظهر في الأزياء التقليدية، المأكولات الشعبية مثل <strong>القرصان والهريس والمجبوس</strong>، والحرف اليدوية كالخوص والتطريز.</p>
+        
+        <p><strong>🏝️ المعالم البارزة:</strong> تضم القطيف العديد من المعالم التاريخية والطبيعية أبرزها <strong>قلعة تاروت</strong> التاريخية، <strong>جزيرة تاروت</strong> الغنية بالآثار، <strong>مسجد الخضر</strong> المطل على الساحل، بالإضافة إلى <strong>ميناء دارين</strong> و<strong>كورنيش القطيف</strong> الجميلين.</p>
+        
+        <p><strong>👥 السكان والمجتمع:</strong> يبلغ عدد سكان مدينة القطيف حوالي <strong>550,000 نسمة</strong> (مع القرى والبلدات التابعة لها). يتميز سكان القطيف بالكرم وحسن الضيافة، واشتهروا بحبهم للعلم والثقافة، حيث أنتجت المدينة العديد من العلماء والأدباء والمفكرين عبر التاريخ.</p>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-item"><div class="stat-number">+5000</div><div>سنة من التاريخ</div></div>
+        <div class="stat-item"><div class="stat-number">~550K</div><div>عدد السكان</div></div>
+        <div class="stat-item"><div class="stat-number">25+</div><div>قرية تابعة</div></div>
+        <div class="stat-item"><div class="stat-number">1M+</div><div>نخلة مثمرة</div></div>
+    </div>
+
+    <div class="wiki-quote">
+        📖 <strong>مقتطف من الموسوعة الحرة (ويكيبيديا):</strong> "تُعتبر القطيف من أقدم المناطق المأهولة في شرق الجزيرة العربية، حيث يمتد تاريخها لآلاف السنين. كانت ميناءً تجاريًا هامًا ومركزًا لصيد اللؤلؤ، وتتميز بواحات النخيل الخصبة وأسواقها التراثية العريقة."
+    </div>
+
+    <!-- صورة حقيقية معبرة للقطيف -->
+    <div class="image-box">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Qatif%20corniche%20%282%29.jpg" alt="كورنيش القطيف">
+        <div class="hero-overlay">
+            <h3>🌴 كورنيش القطيف - لؤلؤة الخليج</h3>
+            <p>واجهة بحرية مشوّقة تطل على الخليج العربي وتمنح المدينة واحدة من أجمل إطلالاتها</p>
+            <div class="hero-credit">الصورة: AhmadElq / Wikimedia Commons</div>
+        </div>
+    </div>
+
+    <!-- فيديو يوتيوب -->
+    <h2>🎥 شاهد: جمال القطيف في فيديو</h2>
+    <div class="video-container" style="background: url('https://img.youtube.com/vi/jUrQUYbsUck/maxresdefault.jpg') center/cover; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; height: auto; padding-bottom: 56.25%;" onclick="window.open('https://www.youtube.com/watch?v=jUrQUYbsUck', '_blank')">
+        <div style="background: rgba(0,0,0,0.4); position: absolute; inset: 0; transition: 0.3s;" onmouseover="this.style.background='rgba(0,0,0,0.2)'" onmouseout="this.style.background='rgba(0,0,0,0.4)'"></div>
+        <div style="z-index: 1; text-align: center; color: white;">
+            <div style="font-size: 60px; filter: drop-shadow(0 0 10px rgba(0,0,0,0.5));">▶️</div>
+            <h3 style="color: white; margin-top: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">اضغط لمشاهدة الفيديو بدقة عالية</h3>
+            <p style="font-size: 0.9rem; opacity: 0.9;">(يفتح في نافذة جديدة لتجاوز قيود المنصة)</p>
+        </div>
+    </div>
+    <div class="video-caption">📽️ فيديو تعريفي بمدينة القطيف - جمال الطبيعة</div>
+
+    <h2>📍 أبرز أماكن الزيارة في القطيف</h2>
+    <div style="text-align: center; margin-bottom: 20px;">
+        <span class="instruction-badge">👇 اضغط على أي بطاقة أو علامة خضراء في الخريطة لفتح الاتجاهات على خرائط Google 🗺️</span>
+    </div>
+    <p>اكتشف الجمال التاريخي والطبيعي للقطيف من خلال زيارة هذه المعالم الرائعة. <strong>اضغط على أي مكان لفتح اتجاهات الوصول مباشرة على خرائط Google.</strong></p>
+
+    <div class="places-grid" id="placesGrid"></div>
+
+    <div class="gallery-section">
+        <h2>🖼️ معرض الصور</h2>
+        <p>معرض مصوّر يضم لقطات حقيقية إضافية من كورنيش القطيف وتاروت ودارين والأسواق والواحات. <strong>اضغط على أي صورة لتكبيرها.</strong></p>
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+
+    <div class="links-section">
+        <h3>🔗 روابط معرفية للاستزادة</h3>
+        <div class="links-list">
+            <a href="https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%82%D8%B7%D9%8A%D9%81" target="_blank">📖 ويكيبيديا: القطيف</a>
+            <a href="https://ar.wikipedia.org/wiki/%D8%AC%D8%B2%D9%8A%D8%B1%D8%A9_%D8%AA%D8%A7%D8%B1%D9%88%D8%AA" target="_blank">🏝️ جزيرة تاروت</a>
+            <a href="https://www.sauditourism.sa/ar/destinations/eastern-province/al-qatif" target="_blank">🧭 السياحة السعودية - القطيف</a>
+            <a href="https://ar.wikipedia.org/wiki/%D9%82%D9%84%D8%B9%D8%A9_%D8%AA%D8%A7%D8%B1%D9%88%D8%AA" target="_blank">🏯 قلعة تاروت</a>
+        </div>
+    </div>
+
+    <h2>🗺️ الخريطة التفاعلية - جميع أماكن الزيارة</h2>
+    <p>الخريطة أدناه تحتوي على <strong>10 مواقع سياحية وتراثية</strong> في القطيف. <strong>اضغط على أي علامة لفتح اتجاهات الوصول</strong> من موقعك الحالي إلى المكان المطلوب.</p>
+    <div id="map"></div>
+    <div class="map-note">📍 تمت مراجعة مواقع الخريطة • اضغط على أي علامة لفتح خرائط Google مع اتجاهات • يمكنك التكبير والتصغير</div>
+
+</div>
+
+<footer>
+    🌐 مشروع حوسبة مواقع الويب الجغرافية - إعداد الطالب: <strong>محمد علي العوازم</strong><br>
+    📘 تحت إشراف: <strong>دكتور موسى عاتق اللقماني</strong><br>
+    📚 جميع المعلومات موثقة من ويكيبيديا والمصادر التاريخية المعتمدة | مدينة القطيف - عروس الخليج
+</footer>
+
+<div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+        <button class="lightbox-close" id="lightboxClose" aria-label="إغلاق">×</button>
+        <img id="lightboxImage" alt="صورة مكبرة">
+        <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+</div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    (function() {
+        // بيانات الأماكن
+        var places = [
+            { name: "🏯 قلعة تاروت", lat: 26.5692, lng: 50.0682, desc: "قلعة تاريخية بارزة في جزيرة تاروت وترتبط بتاريخ المنطقة القديم.", icon: "🏯", imageFile: "TaroutCastle.jpg", imageCaption: "مشهد حقيقي لقلعة تاروت", imageCredit: "الصورة: AhmadElq / Wikimedia Commons" },
+            { name: "🏝️ جزيرة تاروت", lat: 26.5667, lng: 50.0667, desc: "جزيرة تاريخية في الخليج العربي تشتهر بالآثار والقرى الساحلية.", icon: "🏝️", imageFile: "Tarout Island 124438.jpg", imageCaption: "صورة من جزيرة تاروت", imageCredit: "الصورة: Ahmed / Wikimedia Commons" },
+            { name: "🕌 مسجد الخضر", lat: 26.5647, lng: 50.0761, desc: "مسجد معروف في تاروت بموقعه الساحلي وحضوره التراثي المميز.", icon: "🕌", imageFile: "مسجد الخضر - صورة أمامية.jpg", imageCaption: "الواجهة الأمامية لمسجد الخضر", imageCredit: "الصورة: Mustafa Al-Elq / Wikimedia Commons" },
+            { name: "🛍️ سوق الخميس", lat: 26.5636, lng: 50.0085, desc: "سوق شعبي مشهور في المنطقة المركزية بالقطيف على شارع الملك فيصل.", icon: "🛍️", imageFile: "Qatif khamees market 3.jpg", imageCaption: "لقطة تاريخية من سوق الخميس", imageCredit: "الصورة: Wikimedia Commons" },
+            { name: "🏰 قلعة القطيف", lat: 26.5636, lng: 50.0039, desc: "موقع تاريخي ارتبط بوسط القطيف القديم وأسوارها الدفاعية.", icon: "🏰", imageFile: "Qala'at al-Qatif.jpg", imageCaption: "صورة تاريخية لقلعة القطيف", imageCredit: "الصورة: DerricVans / Wikimedia Commons" },
+            { name: "🌴 واحة القطيف", lat: 26.5500, lng: 49.9950, desc: "مزارع نخيل وامتداد زراعي يعكس هوية القطيف الواحية القديمة.", icon: "🌴", imageFile: "Qatifi farmer 1970s.jpg", imageCaption: "مشهد من بيئة النخيل في القطيف", imageCredit: "الصورة: Saudi Aramco / Wikimedia Commons" },
+            { name: "🌊 كورنيش القطيف", lat: 26.5575, lng: 50.0284, desc: "واجهة بحرية جميلة للتنزه والمشي ومشاهدة الخليج العربي.", icon: "🌊", imageFile: "Qatif corniche.jpg", imageCaption: "مشهد صباحي من كورنيش القطيف", imageCredit: "الصورة: AhmadElq / Wikimedia Commons" },
+            { name: "⚓ ميناء دارين", lat: 26.5400, lng: 50.0836, desc: "ميناء تاريخي ارتبط بالتجارة البحرية وصيد اللؤلؤ في دارين.", icon: "⚓", imageFile: "Darin Beach 01.jpg", imageCaption: "إطلالة من ساحل دارين", imageCredit: "الصورة: Mustafa Al-Elq / Wikimedia Commons" },
+            { name: "🏝️ دارين", lat: 26.5360, lng: 50.0850, desc: "بلدة ساحلية معروفة بتراثها البحري وقربها من ميناء دارين القديم.", icon: "🏝️", imageFile: "Darin-Island-0.jpg", imageCaption: "صورة من جزيرة دارين", imageCredit: "الصورة: Mustafa / Wikimedia Commons" },
+            { name: "🎣 مرسى الصيادين", lat: 26.5340, lng: 50.0839, desc: "منطقة بحرية مناسبة لمشاهدة القوارب والأنشطة المرتبطة بالصيد.", icon: "🎣", imageFile: "Qatifi Fisher man.jpg", imageCaption: "من المشهد البحري والصيد في القطيف", imageCredit: "الصورة: Mustafa Al-Elq / Wikimedia Commons" }
+        ];
+
+        var galleryItems = [
+            { title: "كورنيش القطيف", caption: "إطلالة صباحية جميلة على الواجهة البحرية في القطيف.", file: "Qatif corniche.jpg", credit: "AhmadElq / Wikimedia Commons" },
+            { title: "كورنيش القطيف", caption: "لقطة أكثر اتساعًا للمشهد البحري في كورنيش القطيف.", file: "Qatif corniche (2).jpg", credit: "AhmadElq / Wikimedia Commons" },
+            { title: "قلعة تاروت", caption: "صورة واضحة لقلعة تاروت من أحد الواجهات المشهورة.", file: "TaroutCastle.jpg", credit: "AhmadElq / Wikimedia Commons" },
+            { title: "قلعة تاروت ليلًا", caption: "مشهد ليلي جذاب لقلعة تاروت بإضاءة مميزة.", file: "Fort Tarut at night.jpg", credit: "AhmadElq / Wikimedia Commons" },
+            { title: "تاروت من الأعلى", caption: "صورة جوية قديمة لقلعة تاروت ومحيطها.", file: "Tarout Castle, Aerial View, 1970s.jpg", credit: "Wikimedia Commons" },
+            { title: "جزيرة تاروت", caption: "صورة من جزيرة تاروت توضح طابعها الساحلي.", file: "Tarout Island 124438.jpg", credit: "Ahmed / Wikimedia Commons" },
+            { title: "سنابس - تاروت", caption: "لقطة قديمة من سنابس في جزيرة تاروت خلال السبعينيات.", file: "Sanabis, Tarout Island, 1970s.jpg", credit: "Wikimedia Commons" },
+            { title: "مسجد الخضر", caption: "واجهة أمامية لمسجد الخضر في تاروت.", file: "مسجد الخضر - صورة أمامية.jpg", credit: "Mustafa Al-Elq / Wikimedia Commons" },
+            { title: "مسجد الخضر", caption: "لقطة جانبية تعكس طابع مسجد الخضر المعماري.", file: "مسجد الخضر - صورة جانبية3.jpg", credit: "Mustafa Al-Elq / Wikimedia Commons" },
+            { title: "سوق الخميس", caption: "صورة تاريخية من سوق الخميس في القطيف.", file: "Qatif khamees market 3.jpg", credit: "Saudi Aramco / Wikimedia Commons" },
+            { title: "سوق الخميس", caption: "مشهد إضافي من السوق الشعبي القديم في القطيف.", file: "Qatif khamees market 6.jpg", credit: "Saudi Aramco / Wikimedia Commons" },
+            { title: "سوق الخميس", caption: "لقطة أرشيفية أخرى لحركة السوق القديمة.", file: "Qatif khamees market 9.jpg", credit: "Saudi Aramco / Wikimedia Commons" },
+            { title: "قلعة القطيف", caption: "صورة تاريخية لقلعة القطيف في الثمانينيات.", file: "Qala'at al-Qatif.jpg", credit: "DerricVans / Wikimedia Commons" },
+            { title: "قلعة القطيف", caption: "مشهد قديم لقلعة القطيف بجوار الطريق والسوق.", file: "قلعة-القطيف-بجوار-أحد-الشوارع.jpg", credit: "Wikimedia Commons" },
+            { title: "دارين", caption: "مشهد ساحلي جميل من شاطئ دارين.", file: "Darin Beach 01.jpg", credit: "Mustafa Al-Elq / Wikimedia Commons" },
+            { title: "جزيرة دارين", caption: "صورة بانورامية من جزيرة دارين.", file: "Darin-Island-0.jpg", credit: "Mustafa / Wikimedia Commons" },
+            { title: "سوق السمك في تاروت", caption: "من أجواء الصيد والأسواق البحرية في المنطقة.", file: "Souq Samak Tarout 1.jpg", credit: "AhmadElq / Wikimedia Commons" },
+            { title: "مرسى الصيادين", caption: "صياد قطيفي من سوق تاروت للأسماك.", file: "Qatifi Fisher man.jpg", credit: "AhmadElq / Wikimedia Commons" },
+            { title: "واحة القطيف", caption: "مزارع ونشاط زراعي في القطيف الحديثة.", file: "Qatif farm.jpg", credit: "Atheer Al-Sadah / Wikimedia Commons" },
+            { title: "نخيل القطيف", caption: "صورة أرشيفية لمزارع النخيل في القطيف.", file: "Qatifi farmer 1970s.jpg", credit: "Saudi Aramco / Wikimedia Commons" },
+            { title: "مزارع القطيف", caption: "لقطة قديمة من بيئة الزراعة في القطيف سنة 1978.", file: "A Farm in Qatif, 1978 05.jpg", credit: "Wikimedia Commons" },
+            { title: "مزارع القطيف", caption: "مشهد إضافي من الحياة الزراعية القديمة في القطيف.", file: "Qatifi Farm, 1978 06.jpg", credit: "Wikimedia Commons" }
+        ];
+
+        // دالة لفتح اتجاهات خرائط Google (من الموقع الحالي إلى الوجهة)
+        function openGoogleDirections(lat, lng) {
+            var url = "https://www.google.com/maps/dir/?api=1&destination=" + lat + "," + lng +
+                "&travelmode=driving";
+            window.open(url, "_blank");
+        }
+
+        function getCommonsImageURL(fileName) {
+            return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(fileName);
+        }
+
+        function getFallbackImage(place) {
+            var label = place.name.split(" ").slice(1).join(" ");
+            var svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+                    <defs>
+                        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#0f4c5c" />
+                            <stop offset="100%" stop-color="#2b7a4b" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="220" fill="url(#bg)" />
+                    <text x="200" y="105" text-anchor="middle" font-size="64">${place.icon}</text>
+                    <text x="200" y="168" text-anchor="middle" fill="#ffffff" font-size="22" font-family="Tahoma, Arial, sans-serif">${label}</text>
+                </svg>
+            `;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        function getGalleryFallback(item) {
+            var svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320">
+                    <defs>
+                        <linearGradient id="galleryBg" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#0a4f62" />
+                            <stop offset="100%" stop-color="#145a32" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="500" height="320" fill="url(#galleryBg)" />
+                    <text x="250" y="145" text-anchor="middle" font-size="54">📸</text>
+                    <text x="250" y="210" text-anchor="middle" fill="#ffffff" font-size="24" font-family="Tahoma, Arial, sans-serif">${item.title}</text>
+                </svg>
+            `;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        // إنشاء البطاقات
+        var gridContainer = document.getElementById("placesGrid");
+        for (var i = 0; i < places.length; i++) {
+            var p = places[i];
+            var card = document.createElement("div");
+            card.className = "place-card";
+            card.addEventListener("click", (function(lat, lng) {
+                return function() { openGoogleDirections(lat, lng); };
+            })(p.lat, p.lng));
+            
+            var imageURL = getCommonsImageURL(p.imageFile);
+            
+            card.innerHTML = `
+                <div class="place-image-wrap">
+                    <img class="place-image" src="${imageURL}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${getFallbackImage(p)}'">
+                    <span class="place-image-badge">${p.icon}</span>
+                    <div class="place-image-caption">${p.imageCaption}</div>
+                </div>
+                <div class="place-content">
+                    <h4>${p.name}</h4>
+                    <p>${p.desc}</p>
+                    <div class="place-coord">📍 الإحداثيات: ${p.lat.toFixed(4)}°N, ${p.lng.toFixed(4)}°E</div>
+                    <div class="place-credit">${p.imageCredit}</div>
+                    <span class="btn-direction">🗺️ اضغط للاتجاهات ←</span>
+                </div>
+            `;
+            gridContainer.appendChild(card);
+        }
+
+        // إنشاء معرض الصور
+        var galleryGrid = document.getElementById("galleryGrid");
+        for (var g = 0; g < galleryItems.length; g++) {
+            var item = galleryItems[g];
+            var galleryCard = document.createElement("button");
+            galleryCard.className = "gallery-card";
+            galleryCard.type = "button";
+            galleryCard.innerHTML = `
+                <img src="${getCommonsImageURL(item.file)}" alt="${item.title}" loading="lazy" onerror="this.onerror=null;this.src='${getGalleryFallback(item)}'">
+                <div class="gallery-info">
+                    <strong>${item.title}</strong>
+                    <span>${item.caption}</span>
+                    <div class="gallery-credit">الصورة: ${item.credit}</div>
+                </div>
+            `;
+            galleryCard.addEventListener("click", (function(imageSrc, imageAlt, caption, credit) {
+                return function() {
+                    openLightbox(imageSrc, imageAlt, caption, credit);
+                };
+            })(getCommonsImageURL(item.file), item.title, item.caption, item.credit));
+            galleryGrid.appendChild(galleryCard);
+        }
+
+        // إنشاء الخريطة
+        var map = L.map("map").setView([26.5654, 50.0089], 11.8);
+        
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap",
+            maxZoom: 18
+        }).addTo(map);
+
+        // إضافة العلامات - كل علامة تفتح اتجاهات
+        for (var j = 0; j < places.length; j++) {
+            var place = places[j];
+            var marker = L.marker([place.lat, place.lng], { riseOnHover: true }).addTo(map);
+            
+            marker.on("click", (function(lat, lng) {
+                return function() { openGoogleDirections(lat, lng); };
+            })(place.lat, place.lng));
+            
+            marker.bindPopup(`
+                <div class="popup-card">
+                    <div class="popup-media">
+                        <img src="${getCommonsImageURL(place.imageFile)}" alt="${place.name}" loading="lazy" onerror="this.onerror=null;this.src='${getFallbackImage(place)}'">
+                        <div class="place-image-caption">${place.imageCaption}</div>
+                    </div>
+                    <div class="popup-body">
+                        <b>${place.name}</b>
+                        <div>${place.desc}</div>
+                        <div class="popup-credit">${place.imageCredit}</div>
+                        <button onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}&travelmode=driving', '_blank')" 
+                                style="margin-top:10px; background:#f4a261; border:none; padding:6px 14px; border-radius:25px; color:white; cursor:pointer; font-weight:bold;">
+                            🧭 احصل على الاتجاهات
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        // علامة وسط القطيف
+        var centerMarker = L.marker([26.5654, 50.0089]).addTo(map);
+        centerMarker.on("click", function() { 
+            openGoogleDirections(26.5654, 50.0089); 
+        });
+        centerMarker.bindPopup(`
+            <div style="text-align:right;">
+                <b>🏙️ وسط مدينة القطيف</b><br>
+                <button onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=26.5654,50.0089&travelmode=driving', '_blank')" 
+                        style="margin-top:8px; background:#f4a261; border:none; padding:5px 12px; border-radius:20px; color:white; cursor:pointer;">
+                    🧭 الاتجاهات إلى وسط القطيف
+                </button>
+            </div>
+        `);
+
+        // دائرة توضيحية حول وسط المدينة
+        L.circle([26.5654, 50.0089], {
+            color: "#2b7a4b",
+            fillColor: "#52b788",
+            fillOpacity: 0.1,
+            radius: 2800,
+            weight: 2,
+            dashArray: "5,8"
+        }).addTo(map);
+
+        // مقياس الرسم
+        L.control.scale({ metric: true, imperial: false, position: "bottomleft" }).addTo(map);
+
+        // نافذة تكبير معرض الصور
+        var lightbox = document.getElementById("lightbox");
+        var lightboxImage = document.getElementById("lightboxImage");
+        var lightboxCaption = document.getElementById("lightboxCaption");
+        var lightboxClose = document.getElementById("lightboxClose");
+
+        function openLightbox(src, title, caption, credit) {
+            lightboxImage.src = src;
+            lightboxImage.alt = title;
+            lightboxCaption.innerHTML = "<strong>" + title + "</strong><div>" + caption + "</div><div class='lightbox-credit'>الصورة: " + credit + "</div>";
+            lightbox.classList.add("active");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove("active");
+            lightboxImage.src = "";
+            document.body.style.overflow = "";
+        }
+
+        lightboxClose.addEventListener("click", closeLightbox);
+        lightbox.addEventListener("click", function(event) {
+            if (event.target === lightbox) {
+                closeLightbox();
+            }
+        });
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape" && lightbox.classList.contains("active")) {
+                closeLightbox();
+            }
+        });
+
+// تهيئة رابط يوتيوب بشكل مباشر لضمان التوافق مع منصات النشر
+        var youtubeFrame = document.getElementById("youtubeFrame");
+        if (youtubeFrame) {
+            var videoId = "jUrQUYbsUck";
+            // الرابط المختصر يقلل من احتمالية حدوث تعارض في السياسات البرمجية
+            youtubeFrame.src = "https://www.youtube.com/embed/" + videoId + "?rel=0&playsinline=1";
+        }
+        
+        // ضبط حجم الخريطة عند تغيير حجم النافذة
+        window.addEventListener("resize", function() {
+            setTimeout(function() {
+                map.invalidateSize();
+            }, 100);
+        });
+    })();
+</script>
+
+</body>
+</html>
